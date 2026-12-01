@@ -9,6 +9,8 @@ Tested with Visual Paradigm Community Edition 17.3 on Windows and its bundled 64
 
 ## Stage and import
 
+**Before you start, tell the user (one short message):** "Please save your work in Visual Paradigm now. While I work, do not press Save on this project in Visual Paradigm. When I finish, close and reopen the project (or choose Reload) before you edit it again. Otherwise the editor's old in-memory version can overwrite my changes." Repeat the reopen reminder in your final message.
+
 1. Establish the exact file path, internal diagram name, expected model changes, and export path. A copied project's title can retain the original name. Identify any sibling diagrams that display or reference a shared model element you will edit.
 2. Save your work in Visual Paradigm. The editor may stay open on the original: it locks that file (e.g. `.Order.vpp.lck`), and you never run the commands on it. Make sure the working copy has no lock. Never delete a lock to get around it; that leaves the editor with stale in-memory state. Close the project in the editor only right before you copy the verified result back over the original (step 5), then reopen it.
 3. Keep an independent backup and record the original's SHA-256. Make a separate writable copy. Export all diagrams from that copy for a baseline, keeping the XML and any accompanying files together. Use a fresh directory for each export.

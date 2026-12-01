@@ -9,6 +9,11 @@ Two skills that teach an AI coding agent to edit **Visual Paradigm** UML and Sys
 
 Instead of drawing a dead picture from scratch or playing whack-a-mole in a Java GUI, the agent drives Visual Paradigm's own headless command-line tools (`ExportXML`, `ImportXML`, `ExportDiagramImage`) through its bundled Java runtime. Your `.vpp` stays a real, editable Visual Paradigm project. And when the XML importer hits a wall (deletions, type changes, confirmation dialogs), the second skill falls back to the exact UI menu paths.
 
+> [!WARNING]
+> **Do not press Save in Visual Paradigm while the agent works on that project, or in a window that still shows the old version.**
+> The editor keeps the project in memory. If you save it after the agent copies its result back, the old version overwrites the agent's changes.
+> Safe order: save your work → let the agent finish → close and reopen the project (or choose *Reload* if Visual Paradigm asks) → then edit again.
+
 ## Before / after
 
 **Before:** open Visual Paradigm, hunt through context menus and specification dialogs, fight inline rename, resize a box, nudge a connector, export PNG, spot a clipped row, repeat. Hundreds of clicks, one misdrag away from wrecking half the canvas.
@@ -90,7 +95,7 @@ Gemini, Antigravity, Cursor, or anything else that reads Markdown skills: copy b
 Install both skills from https://github.com/backsitte/vp-agent-skills — start at skills/visual-paradigm-xml/SKILL.md and include its sibling skills/visual-paradigm-diagrams/SKILL.md.
 ```
 
-That was it. Save your work in Visual Paradigm (it can stay open), then try a first prompt:
+That was it. Save your work in Visual Paradigm (it can stay open, but **do not save that project again until you have reopened it** after the agent finishes), then try a first prompt:
 
 > Use the `visual-paradigm-xml` skill: in `Shop.vpp`, diagram `Place Order`, rename the block `Client` to `Customer`, then export the diagram as PNG.
 
@@ -133,6 +138,7 @@ foreach ($d in "$env:USERPROFILE\.claude\skills", "$env:USERPROFILE\.codex\skill
 
 ## Limits
 
+- **A stale editor window can undo the agent's work.** Saving a project in Visual Paradigm after the agent copied its result back writes the old in-memory version over it. Reopen the project first.
 - **`ImportXML` merges by ID.** Leaving an element out of `edit.xml` does not delete it, and changing a tag type under the same ID can keep the old model and create a second view. Use the UI skill for deletions and type conversions.
 - **Shared models update everywhere.** Editing a shared model element changes every sibling diagram that displays it. Re-check sibling diagrams.
 - **Windows rendering quirks.** Font metrics can clip the last row of a box even when the XML contains it, and Community Edition stamps a watermark in the bottom-right corner. Always look at the rendered PNG.
