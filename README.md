@@ -13,7 +13,7 @@ Instead of drawing a dead picture from scratch or playing whack-a-mole in a Java
 
 **Before:** open Visual Paradigm, hunt through context menus and specification dialogs, fight inline rename, resize a box, nudge a connector, export PNG, spot a clipped row, repeat. Hundreds of clicks, one misdrag away from wrecking half the canvas.
 
-**After:** close the project and run 4 headless commands on a working copy with [`Invoke-Vp.ps1`](skills/visual-paradigm-xml/scripts/Invoke-Vp.ps1). The `.vpp` stays editable, and the last step hands you a real Visual Paradigm PNG to inspect.
+**After:** run 4 headless commands on a working copy with [`Invoke-Vp.ps1`](skills/visual-paradigm-xml/scripts/Invoke-Vp.ps1). The `.vpp` stays editable, and the last step hands you a real Visual Paradigm PNG to inspect.
 
 ```powershell
 $vp = '.\skills\visual-paradigm-xml\scripts\Invoke-Vp.ps1'
@@ -43,14 +43,14 @@ A minimal `edit.xml` copies the `<Project>` root attributes from the baseline `p
 
 One ladder, every time. No guessing, no editing the original in place.
 
-1. **Close the project** in Visual Paradigm and verify there is no `.lck` lock file.
+1. **Save your work** in Visual Paradigm. The editor can stay open: the scripts never touch the file it has open.
 2. **Copy it.** Keep an independent backup, record the original's SHA-256, and work only on a writable copy.
 3. **ExportXML.** Run `ExportXML` (`-simple -noimage`) into a fresh empty folder for the baseline `project.xml`.
 4. **Edit.** Build a pruned `edit.xml` with the .NET XML DOM (UTF-8, no BOM), preserving IDs and including only the branches you changed.
 5. **ImportXML.** Merge `edit.xml` into the working `.vpp` with `-skipProjectProperties`.
 6. **Render PNG.** Run `ExportDiagramImage` (`-type png_with_background`) on the target diagram — and any affected sibling diagrams.
 7. **Check.** Re-export XML to diff against the baseline (ignoring `PmLastModified`) and inspect the rendered PNG for clipped rows, label collisions, and watermark clearance.
-8. **Copy back.** Confirm the editor is still closed and the original's SHA-256 still matches, then publish the verified `.vpp` and PNG.
+8. **Copy back.** Check that the original's SHA-256 still matches (nobody saved it meanwhile), close that project in the editor, copy the verified `.vpp` and PNG over it, then reopen it.
 
 For multi-diagram runs, see [`docs/WORKFLOW.md`](docs/WORKFLOW.md) (plan → preview → draw → audit). For what worked, partly worked, and failed in real runs, see [`docs/INVENTORY.md`](docs/INVENTORY.md).
 
@@ -90,7 +90,7 @@ Gemini, Antigravity, Cursor, or anything else that reads Markdown skills: copy b
 Install both skills from https://github.com/backsitte/vp-agent-skills — start at skills/visual-paradigm-xml/SKILL.md and include its sibling skills/visual-paradigm-diagrams/SKILL.md.
 ```
 
-That was it. Save and close your project in Visual Paradigm, then try a first prompt:
+That was it. Save your work in Visual Paradigm (it can stay open), then try a first prompt:
 
 > Use the `visual-paradigm-xml` skill: in `Shop.vpp`, diagram `Place Order`, rename the block `Client` to `Customer`, then export the diagram as PNG.
 
@@ -122,7 +122,7 @@ foreach ($d in "$env:USERPROFILE\.claude\skills", "$env:USERPROFILE\.codex\skill
 
 | Skill | When to use | What it does |
 |---|---|---|
-| [`visual-paradigm-xml`](skills/visual-paradigm-xml/SKILL.md) | **First choice.** The `.vpp` can be closed. | Headless round trip (`ExportXML` → edit → `ImportXML` → `ExportDiagramImage`) via [`Invoke-Vp.ps1`](skills/visual-paradigm-xml/scripts/Invoke-Vp.ps1), plus XML structure and verification guides. |
+| [`visual-paradigm-xml`](skills/visual-paradigm-xml/SKILL.md) | **First choice.** Batch or scripted changes; Visual Paradigm can stay open. | Headless round trip (`ExportXML` → edit → `ImportXML` → `ExportDiagramImage`) via [`Invoke-Vp.ps1`](skills/visual-paradigm-xml/scripts/Invoke-Vp.ps1), plus XML structure and verification guides. |
 | [`visual-paradigm-diagrams`](skills/visual-paradigm-diagrams/SKILL.md) | The project must stay open, or the change needs the editor (deletions, type changes, dialogs). | Exact Windows UI menu paths for SysML Block Definition Diagrams and UML sequence diagrams, for a person or an agent with computer use. |
 
 ## Tested on
@@ -142,7 +142,7 @@ foreach ($d in "$env:USERPROFILE\.claude\skills", "$env:USERPROFILE\.codex\skill
 ## FAQ
 
 **Does Visual Paradigm need to be open?**
-No — it needs to be *closed*. Visual Paradigm must be installed (the script calls its bundled Java runtime and CLI classes under `%ProgramFiles%\Visual Paradigm*`), and the `.vpp` must be closed with no `.lck` file before running the XML route. If it has to stay open, use `visual-paradigm-diagrams`.
+No, but it can stay open — every real run was done with Visual Paradigm open, often on the same project. It must be *installed* (the script calls its bundled Java runtime and CLI classes under `%ProgramFiles%\Visual Paradigm*`). The trick is the working copy: the editor locks the file it has open (`.lck`), the scripts only touch the copy. The one moment that matters is the copy back: close that project in the editor first, otherwise it keeps the old version in memory and can save it over your update.
 
 **Is Community Edition enough?**
 Yes. Everything here was built and tested on Visual Paradigm Community Edition 17.3. Exported PNGs carry the Community Edition watermark in the bottom-right corner, so keep artwork clear of it.
@@ -154,7 +154,7 @@ Untested. `Invoke-Vp.ps1`, the `%ProgramFiles%` install lookup, and the UI runbo
 Not via XML. `ImportXML` merges by ID, so omitting a node leaves it right where it is. Delete elements or convert types in the Visual Paradigm UI on a staged copy, then re-export and continue the XML loop.
 
 **Is my project safe?**
-Follow the ladder and yes. `Invoke-Vp.ps1` refuses to run if a `.lck` lock file is present, and it only touches the file you pass to it — so pass a working copy, never the original. You keep an independent backup, hash the original with SHA-256, edit a working copy, check both the re-exported XML and rendered PNG, and copy back only when the original hash still matches.
+Follow the ladder and yes. `Invoke-Vp.ps1` refuses to run on a file that has a `.lck` lock (a file open in the editor), and it only touches the file you pass to it — so pass a working copy, never the original. You keep an independent backup, hash the original with SHA-256, edit a working copy, check both the re-exported XML and rendered PNG, and copy back only when the original hash still matches.
 
 ## License
 

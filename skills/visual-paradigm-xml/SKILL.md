@@ -1,6 +1,6 @@
 ---
 name: visual-paradigm-xml
-description: Edit, verify, and export editable Visual Paradigm diagrams on Windows using the native project XML round trip. Use for scoped changes to a closed .vpp project when model identity, sibling diagrams, or repeatable image exports matter. Use visual-paradigm-diagrams for live canvas work.
+description: Edit, verify, and export editable Visual Paradigm diagrams on Windows using the native project XML round trip. Use for scoped changes to a .vpp project (the editor may stay open; the work happens on a copy) when model identity, sibling diagrams, or repeatable image exports matter. Use visual-paradigm-diagrams for live canvas work.
 ---
 
 # Visual Paradigm XML
@@ -10,11 +10,11 @@ Tested with Visual Paradigm Community Edition 17.3 on Windows and its bundled 64
 ## Stage and import
 
 1. Establish the exact file path, internal diagram name, expected model changes, and export path. A copied project's title can retain the original name. Identify any sibling diagrams that display or reference a shared model element you will edit.
-2. Save and close the project in Visual Paradigm. Check the original and the working-copy directory for a lock such as `.Order.vpp.lck`. Resolve open editor sessions and suspected stale locks before proceeding. Removing a lock can leave an editor with stale in-memory state. Keep the original closed until publication.
+2. Save your work in Visual Paradigm. The editor may stay open on the original: it locks that file (e.g. `.Order.vpp.lck`), and you never run the commands on it. Make sure the working copy has no lock. Never delete a lock to get around it; that leaves the editor with stale in-memory state. Close the project in the editor only right before you copy the verified result back over the original (step 5), then reopen it.
 3. Keep an independent backup and record the original's SHA-256. Make a separate writable copy. Export all diagrams from that copy for a baseline, keeping the XML and any accompanying files together. Use a fresh directory for each export.
 4. Edit a copy of the XML. Keep the target diagram by ID and the model branches required for its edits. For geometry-only edits, existing models can usually be referenced without importing them. Use a known-good element from the same project and VP version as a template. Read [model and view XML](references/xml-structure.md).
    Build `edit.xml` by copying the `<Project>` root element with all its attributes (keep `Xml_structure="simple"`, `ExporterVersion` and `UmlVersion`) from the baseline `project.xml`. Leave out `<ProjectInfo>` when you import with `-skipProjectProperties`. Include only the edited branches: the `<Models>` branch you change (with the full `ModelChildren` of each changed owner) and, for layout changes, the target diagram. The `data.zip` next to the export is only needed to keep embedded resources. Save the file as UTF-8 without BOM.
-5. Import into the working copy and reopen it via a fresh export. Read [verification and recovery](references/verification.md) before publishing.
+5. Import into the working copy and reopen it via a fresh export. To publish, check the original's hash is unchanged, close it in the editor, copy the working copy over it and reopen. Read [verification and recovery](references/verification.md) before publishing.
 
 ## Tested commands
 
@@ -45,7 +45,7 @@ try {
 
 `-simple` selects the XML form used in the references and `-noimage` skips diagram raster exports in that pass. `-skipProjectProperties` preserves project-level settings during import. `-diagram` takes the exact internal diagram name. `png_with_background` uses the diagram's background, so verify it is white when requested. A file path for a single image worked on the tested build. Check the actual output location and content on your version. [XML commands](https://www.visual-paradigm.com/support/documents/vpuserguide/124/255/7349_exportingand.html) [Image command](https://www.visual-paradigm.com/support/documents/vpuserguide/124/255/7347_exportingdia.html)
 
-[Invoke-Vp.ps1](scripts/Invoke-Vp.ps1) runs one stage at a time and checks for fresh output. Parameters: `-Action ExportXml|ImportXml|ExportPng`, `-Project` (a closed working `.vpp`), `-Path`, `-Diagram` (internal name, `ExportPng` only), optional `-VpHome` (default: the newest `Visual Paradigm*` folder under `%ProgramFiles%`) and `-UpgradeProject` (for an older project format, on a copy only). `ExportXml` needs a new or empty folder; `ExportPng` needs an existing folder and a `.png` path that does not exist yet. It works on Windows PowerShell 5.1 and PowerShell 7; on a locked-down machine run it with `powershell -ExecutionPolicy Bypass -File …`. The vendor `.bat` wrappers depend on their working directory. Launch them as documented for the installed version or use the bundled Java invocation above.
+[Invoke-Vp.ps1](scripts/Invoke-Vp.ps1) runs one stage at a time and checks for fresh output. Parameters: `-Action ExportXml|ImportXml|ExportPng`, `-Project` (a working copy without a `.lck` lock), `-Path`, `-Diagram` (internal name, `ExportPng` only), optional `-VpHome` (default: the newest `Visual Paradigm*` folder under `%ProgramFiles%`) and `-UpgradeProject` (for an older project format, on a copy only). `ExportXml` needs a new or empty folder; `ExportPng` needs an existing folder and a `.png` path that does not exist yet. It works on Windows PowerShell 5.1 and PowerShell 7; on a locked-down machine run it with `powershell -ExecutionPolicy Bypass -File …`. The vendor `.bat` wrappers depend on their working directory. Launch them as documented for the installed version or use the bundled Java invocation above.
 
 ## Decide when to switch routes
 
