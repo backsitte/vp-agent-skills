@@ -1,74 +1,160 @@
-# Visual Paradigm skills for AI agents
+# vp-agent-skills
 
-Edit **Visual Paradigm** UML and SysML diagrams with an AI coding agent. With the XML route there is no clicking in the GUI, and the diagrams stay **editable** in the `.vpp` project.
+*Edit Visual Paradigm diagrams without touching the mouse. Keep the `.vpp` editable.*
 
-Two skills, built from real runs that changed dozens of use case diagrams, block definition diagrams (BDD) and sequence diagrams in a university modelling project:
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+[![Works with: Codex · Claude Code · Gemini](https://img.shields.io/badge/works%20with-Codex%20%C2%B7%20Claude%20Code%20%C2%B7%20Gemini-222222?style=flat-square)](#install)
 
-| Skill | Use it when | How it works |
-|---|---|---|
-| [`visual-paradigm-xml`](skills/visual-paradigm-xml/SKILL.md) | **First choice.** You can close the project in Visual Paradigm. | Headless round trip with Visual Paradigm's own command-line tools: export the project XML → edit it → import it → render a PNG to check. |
-| [`visual-paradigm-diagrams`](skills/visual-paradigm-diagrams/SKILL.md) | The project must stay open, or the change needs the editor (deletions, type changes, confirmation dialogs). | A runbook of the exact menu paths for the canvas, for an agent with computer use or for a person. |
+Two skills that teach an AI coding agent to edit **Visual Paradigm** UML and SysML diagrams on Windows — use case diagrams, SysML Block Definition Diagrams, and UML sequence diagrams.
 
-## Why the XML route
+Instead of drawing a dead picture from scratch or playing whack-a-mole in a Java GUI, the agent drives Visual Paradigm's own headless command-line tools (`ExportXML`, `ImportXML`, `ExportDiagramImage`) through its bundled Java runtime. Your `.vpp` stays a real, editable Visual Paradigm project. And when the XML importer hits a wall (deletions, type changes, confirmation dialogs), the second skill falls back to the exact UI menu paths.
 
-- **No GUI needed.** Visual Paradigm must be installed, but the window can be closed. The commands use its bundled Java runtime.
-- **Fast and repeatable.** One script call per step instead of hundreds of clicks.
-- **Safe.** You work on a copy, re-export to check, and copy back only a verified file.
-- **Checkable.** Every change ends with a real Visual Paradigm render, not a guess.
+## Before / after
 
-## Quick start
+**Before:** open Visual Paradigm, hunt through context menus and specification dialogs, fight inline rename, resize a box, nudge a connector, export PNG, spot a clipped row, repeat. Hundreds of clicks, one misdrag away from wrecking half the canvas.
 
-1. **Install the skills** for your agent (Windows, PowerShell):
-
-   ```powershell
-   git clone https://github.com/backsitte/vp-agent-skills.git
-   # Codex: .codex\skills   ·   Claude Code: .claude\skills
-   foreach ($dir in "$env:USERPROFILE\.codex\skills", "$env:USERPROFILE\.claude\skills") {
-       New-Item -ItemType Directory -Force -Path $dir | Out-Null
-       Copy-Item -Recurse -Force vp-agent-skills\skills\* $dir
-   }
-   ```
-
-   Install **both skills together**: they link to each other. Other agents: copy the `skills` folders where the agent loads skills, or point it at the `SKILL.md` files. They are plain Markdown and PowerShell.
-
-2. **Save and close** the project in Visual Paradigm.
-3. **Ask your agent**, for example: *"Use the visual-paradigm-xml skill: in `Shop.vpp`, diagram `Place Order`, rename the block `Client` to `Customer`, then export the diagram as PNG."*
-
-The helper script can also be used by hand (from the repo folder, on a copy of your project):
+**After:** close the project and run 4 headless commands on a working copy with [`Invoke-Vp.ps1`](skills/visual-paradigm-xml/scripts/Invoke-Vp.ps1). The `.vpp` stays editable, and the last step hands you a real Visual Paradigm PNG to inspect.
 
 ```powershell
-$s = '.\skills\visual-paradigm-xml\scripts\Invoke-Vp.ps1'
-& $s -Action ExportXml -Project .\work\Shop.vpp -Path .\work\before            # project.xml
-# … edit a copy of the XML …
-& $s -Action ImportXml -Project .\work\Shop.vpp -Path .\work\edit.xml
-& $s -Action ExportPng -Project .\work\Shop.vpp -Path .\work\order.png -Diagram 'Place Order'
+$vp = '.\skills\visual-paradigm-xml\scripts\Invoke-Vp.ps1'
+& $vp -Action ExportXml -Project .\work\Shop.vpp -Path .\work\before
+# edit a pruned copy of .\work\before\project.xml -> .\work\edit.xml
+& $vp -Action ImportXml -Project .\work\Shop.vpp -Path .\work\edit.xml
+& $vp -Action ExportXml -Project .\work\Shop.vpp -Path .\work\after
+& $vp -Action ExportPng -Project .\work\Shop.vpp -Path .\work\order.png -Diagram 'Place Order'
 ```
 
-## Tools involved
+A minimal `edit.xml` copies the `<Project>` root attributes from the baseline `project.xml`, drops `<ProjectInfo>` (imported with `-skipProjectProperties`), keeps the original `Id`, and includes only the changed branch (saved as UTF-8 without BOM):
 
-- **Visual Paradigm Desktop** and its command-line classes `ExportXML`, `ImportXML` and `ExportDiagramImage` (in `%ProgramFiles%\Visual Paradigm CE <version>\scripts`, run through the bundled Java)
-- **PowerShell** and the .NET XML DOM for the edits, and SHA-256 hashes for the before/after checks
-- **A PNG viewer**, or an agent that can read images, to inspect each render
-- Optional: **computer use** for the click route
+```xml
+<Project Xml_structure="simple" ExporterVersion="..." UmlVersion="...">
+  <Models>
+    <!-- owning model element from baseline project.xml (keep its Id and full ModelChildren) -->
+    ...
+      <ModelChildren>
+        <Attribute Id="original-id" Name="customerId" />
+      </ModelChildren>
+    ...
+  </Models>
+</Project>
+```
+
+## How it works
+
+One ladder, every time. No guessing, no editing the original in place.
+
+1. **Close the project** in Visual Paradigm and verify there is no `.lck` lock file.
+2. **Copy it.** Keep an independent backup, record the original's SHA-256, and work only on a writable copy.
+3. **ExportXML.** Run `ExportXML` (`-simple -noimage`) into a fresh empty folder for the baseline `project.xml`.
+4. **Edit.** Build a pruned `edit.xml` with the .NET XML DOM (UTF-8, no BOM), preserving IDs and including only the branches you changed.
+5. **ImportXML.** Merge `edit.xml` into the working `.vpp` with `-skipProjectProperties`.
+6. **Render PNG.** Run `ExportDiagramImage` (`-type png_with_background`) on the target diagram — and any affected sibling diagrams.
+7. **Check.** Re-export XML to diff against the baseline (ignoring `PmLastModified`) and inspect the rendered PNG for clipped rows, label collisions, and watermark clearance.
+8. **Copy back.** Confirm the editor is still closed and the original's SHA-256 still matches, then publish the verified `.vpp` and PNG.
+
+For multi-diagram runs, see [`docs/WORKFLOW.md`](docs/WORKFLOW.md) (plan → preview → draw → audit). For what worked, partly worked, and failed in real runs, see [`docs/INVENTORY.md`](docs/INVENTORY.md).
+
+## Install
+
+Install **both skills together** — they link to each other. The PowerShell blocks below run as is in Windows PowerShell 5.1 or PowerShell 7.
+
+### Claude Code
+
+```powershell
+$tmp = Join-Path $env:TEMP 'vp-agent-skills'
+$dst = Join-Path $env:USERPROFILE '.claude\skills'
+Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
+git clone --depth 1 https://github.com/backsitte/vp-agent-skills.git $tmp
+New-Item -ItemType Directory -Force -Path $dst | Out-Null
+Copy-Item -Recurse -Force "$tmp\skills\*" $dst
+Remove-Item -Recurse -Force $tmp
+```
+
+### Codex
+
+```powershell
+$tmp = Join-Path $env:TEMP 'vp-agent-skills'
+$dst = Join-Path $env:USERPROFILE '.codex\skills'
+Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
+git clone --depth 1 https://github.com/backsitte/vp-agent-skills.git $tmp
+New-Item -ItemType Directory -Force -Path $dst | Out-Null
+Copy-Item -Recurse -Force "$tmp\skills\*" $dst
+Remove-Item -Recurse -Force $tmp
+```
+
+### Any other agent
+
+Gemini, Antigravity, Cursor, or anything else that reads Markdown skills: copy both folders from `skills/` into your agent's skills directory, or paste this into your agent:
+
+```text
+Install both skills from https://github.com/backsitte/vp-agent-skills — start at skills/visual-paradigm-xml/SKILL.md and include its sibling skills/visual-paradigm-diagrams/SKILL.md.
+```
+
+That was it. Save and close your project in Visual Paradigm, then try a first prompt:
+
+> Use the `visual-paradigm-xml` skill: in `Shop.vpp`, diagram `Place Order`, rename the block `Client` to `Customer`, then export the diagram as PNG.
+
+*(On a locked-down machine, run `Invoke-Vp.ps1` with `powershell -ExecutionPolicy Bypass -File ...`.)*
+
+## Update / uninstall
+
+Update installed copies (Claude Code and/or Codex):
+
+```powershell
+$tmp = Join-Path $env:TEMP 'vp-agent-skills'
+Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
+git clone --depth 1 https://github.com/backsitte/vp-agent-skills.git $tmp
+foreach ($d in "$env:USERPROFILE\.claude\skills", "$env:USERPROFILE\.codex\skills") {
+    if (Test-Path $d) { Copy-Item -Recurse -Force "$tmp\skills\*" $d }
+}
+Remove-Item -Recurse -Force $tmp
+```
+
+Uninstall:
+
+```powershell
+foreach ($d in "$env:USERPROFILE\.claude\skills", "$env:USERPROFILE\.codex\skills") {
+    Remove-Item -Recurse -Force "$d\visual-paradigm-xml", "$d\visual-paradigm-diagrams" -ErrorAction SilentlyContinue
+}
+```
+
+## Skills
+
+| Skill | When to use | What it does |
+|---|---|---|
+| [`visual-paradigm-xml`](skills/visual-paradigm-xml/SKILL.md) | **First choice.** The `.vpp` can be closed. | Headless round trip (`ExportXML` → edit → `ImportXML` → `ExportDiagramImage`) via [`Invoke-Vp.ps1`](skills/visual-paradigm-xml/scripts/Invoke-Vp.ps1), plus XML structure and verification guides. |
+| [`visual-paradigm-diagrams`](skills/visual-paradigm-diagrams/SKILL.md) | The project must stay open, or the change needs the editor (deletions, type changes, dialogs). | Exact Windows UI menu paths for SysML Block Definition Diagrams and UML sequence diagrams, for a person or an agent with computer use. |
 
 ## Tested on
 
-- Windows, Visual Paradigm **Community Edition 17.3**, bundled Temurin Java 11, Windows PowerShell 5.1 and PowerShell 7
-- Agents: **Codex** (all real runs) and **Gemini** (a cold test: it read only this repo, made one change on a sample project and verified it). The script was also re-run by hand: export, import and render all work.
-- **Not yet tested:** Claude Code running the full workflow, other Visual Paradigm editions and versions, macOS and Linux. Feedback and pull requests are welcome.
+- **Environment:** Windows, Visual Paradigm **Community Edition 17.3**, bundled 64-bit Temurin Java 11 (`11.0.16.1`), Windows PowerShell 5.1 and PowerShell 7.
+- **Agents:** **Codex** (full multi-diagram runs across use case, BDD, and sequence diagrams) and **Gemini** (a cold test: read only this repo, applied one change on a sample project, and verified it). `Invoke-Vp.ps1` was also re-run by hand for export, import, and PNG render.
+- **Not yet tested:** Claude Code running the full workflow end-to-end, other Visual Paradigm editions and versions, macOS, and Linux. Feedback and pull requests are welcome.
 
 ## Limits
 
-- `ImportXML` **merges by ID**. Leaving an element out of the XML does not delete it. Deletions and type changes still need the editor (see the skill).
-- Edits to a **shared model element** also appear in every other diagram that shows it. Check the sibling diagrams.
-- Windows text metrics can cut off the last row of a box in the export. The Community Edition adds a **watermark** at the bottom right. Always look at the rendered PNG.
-- Java prints "illegal reflective access" warnings. They are harmless.
-- `.vpp`, XML and PNG files are your project data. Keep them out of this repo.
+- **`ImportXML` merges by ID.** Leaving an element out of `edit.xml` does not delete it, and changing a tag type under the same ID can keep the old model and create a second view. Use the UI skill for deletions and type conversions.
+- **Shared models update everywhere.** Editing a shared model element changes every sibling diagram that displays it. Re-check sibling diagrams.
+- **Windows rendering quirks.** Font metrics can clip the last row of a box even when the XML contains it, and Community Edition stamps a watermark in the bottom-right corner. Always look at the rendered PNG.
+- **Noisy Java stderr and sidecars.** Java prints harmless `illegal reflective access` warnings (the exit code and fresh output files are the real check), and VP operations can drop `.vpp.bak_*` or `.vbak` backups next to a project.
+- **Keep project data out of this repo.** `.vpp`, XML, and PNG files belong in your own working directory.
 
-## More
+## FAQ
 
-- [`docs/INVENTORY.md`](docs/INVENTORY.md): every tool and script that was tried in the original runs, with what worked, what worked partly and what failed.
-- [`docs/WORKFLOW.md`](docs/WORKFLOW.md): the plan → preview → draw → audit loop that made multi-diagram changes reliable.
+**Does Visual Paradigm need to be open?**
+No — it needs to be *closed*. Visual Paradigm must be installed (the script calls its bundled Java runtime and CLI classes under `%ProgramFiles%\Visual Paradigm*`), and the `.vpp` must be closed with no `.lck` file before running the XML route. If it has to stay open, use `visual-paradigm-diagrams`.
+
+**Is Community Edition enough?**
+Yes. Everything here was built and tested on Visual Paradigm Community Edition 17.3. Exported PNGs carry the Community Edition watermark in the bottom-right corner, so keep artwork clear of it.
+
+**Does it work on macOS or Linux?**
+Untested. `Invoke-Vp.ps1`, the `%ProgramFiles%` install lookup, and the UI runbook are all written for Windows. Feedback and pull requests are welcome.
+
+**Does it delete elements?**
+Not via XML. `ImportXML` merges by ID, so omitting a node leaves it right where it is. Delete elements or convert types in the Visual Paradigm UI on a staged copy, then re-export and continue the XML loop.
+
+**Is my project safe?**
+Follow the ladder and yes. `Invoke-Vp.ps1` refuses to run if a `.lck` lock file is present, and it only touches the file you pass to it — so pass a working copy, never the original. You keep an independent backup, hash the original with SHA-256, edit a working copy, check both the re-exported XML and rendered PNG, and copy back only when the original hash still matches.
 
 ## License
 
