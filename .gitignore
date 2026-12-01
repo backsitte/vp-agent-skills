@@ -1,0 +1,7 @@
+# Project data never belongs here
+*.vpp
+*.vpp.bak_*
+*.vbak
+*.lck
+work/
+vp-work/
