@@ -133,8 +133,8 @@ foreach ($d in "$env:USERPROFILE\.claude\skills", "$env:USERPROFILE\.codex\skill
 ## Tested on
 
 - **Environment:** Windows, Visual Paradigm **Community Edition 17.3**, bundled 64-bit Temurin Java 11 (`11.0.16.1`), Windows PowerShell 5.1 and PowerShell 7.
-- **Agents:** **Codex** (full multi-diagram runs across use case, BDD, and sequence diagrams) and **Gemini** (a cold test: read only this repo, applied one change on a sample project, and verified it). `Invoke-Vp.ps1` was also re-run by hand for export, import, and PNG render.
-- **Not yet tested:** Claude Code running the full workflow end-to-end, other Visual Paradigm editions and versions, macOS, and Linux. Feedback and pull requests are welcome.
+- **Agents:** **Codex** (full multi-diagram runs across use case, BDD, and sequence diagrams), **Claude Code** (a cold test on Sonnet: built a new block definition diagram from scratch, verified it, 3 attempts; its findings are now in the skill) and **Gemini** (a cold test: applied one change on a sample project and verified it). `Invoke-Vp.ps1` was also re-run by hand for export, import, and PNG render.
+- **Not yet tested:** other Visual Paradigm editions and versions, macOS, and Linux. Feedback and pull requests are welcome.
 
 ## Limits
 

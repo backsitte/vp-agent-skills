@@ -33,3 +33,11 @@ $xml.Save($w); $w.Close()
 $norm = { param($f) (Get-Content $f -Raw) -replace 'PmLastModified="[^"]*"', '' }
 Compare-Object ((& $norm $before) -split "`n") ((& $norm $after) -split "`n")
 ```
+
+## Lessons from a cold test
+
+- Also ignore indentation whitespace between tags: an unchanged element can differ only in whitespace after a re-export.
+- New elements come back with new IDs. Match them by name and owner.
+- `-noimage` exports compare sibling diagrams by XML only. If you want a pixel check, render the siblings with `ExportPng` before and after.
+- Visual Paradigm leaves `*.vpp.bak_*` files next to a project it saved. Delete only the sidecars you created, never the user's.
+- Java prints "illegal reflective access" warnings. They are harmless; check the exit code and the output file.
