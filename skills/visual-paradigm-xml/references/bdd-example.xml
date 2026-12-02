@@ -1,0 +1,154 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Project Name="COPY_PROJECT_NAME" ExporterVersion="COPY_EXPORTER_VERSION" UmlVersion="COPY_UML_VERSION" Xml_structure="simple">
+  <!-- Replace the entire Project opening tag with the one from your baseline project.xml. -->
+  <Models>
+    <Stereotype Id="example-block-stereotype" Name="block" BaseType="SysMLBlock" UserIDLastNumericValue="0" BacklogActivityId="0" />
+    <SysMLBlock Id="model-Sensor" Name="Sensor" UserIDLastNumericValue="0" BacklogActivityId="0" ConnectToCodeModel="1" QualityScore="-1">
+      <Stereotypes>
+        <Stereotype Idref="example-block-stereotype" Name="block" />
+      </Stereotypes>
+      <MasterView>
+        <SysMLBlock Idref="shape-Sensor" Name="Sensor" />
+      </MasterView>
+    </SysMLBlock>
+    <SysMLBlock Id="model-Controller" Name="Controller" UserIDLastNumericValue="0" BacklogActivityId="0" ConnectToCodeModel="1" QualityScore="-1">
+      <Stereotypes>
+        <Stereotype Idref="example-block-stereotype" Name="block" />
+      </Stereotypes>
+      <MasterView>
+        <SysMLBlock Idref="shape-Controller" Name="Controller" />
+      </MasterView>
+    </SysMLBlock>
+    <SysMLBlock Id="model-Alarm" Name="Alarm" UserIDLastNumericValue="0" BacklogActivityId="0" ConnectToCodeModel="1" QualityScore="-1">
+      <Stereotypes>
+        <Stereotype Idref="example-block-stereotype" Name="block" />
+      </Stereotypes>
+      <MasterView>
+        <SysMLBlock Idref="shape-Alarm" Name="Alarm" />
+      </MasterView>
+    </SysMLBlock>
+    <SysMLBlock Id="model-Display" Name="Display" UserIDLastNumericValue="0" BacklogActivityId="0" ConnectToCodeModel="1" QualityScore="-1">
+      <Stereotypes>
+        <Stereotype Idref="example-block-stereotype" Name="block" />
+      </Stereotypes>
+      <MasterView>
+        <SysMLBlock Idref="shape-Display" Name="Display" />
+      </MasterView>
+    </SysMLBlock>
+    <!-- Use the baseline IDs for the relationships and Association containers if they exist. -->
+    <ModelRelationshipContainer Id="example-relationships" Name="relationships" UserIDLastNumericValue="0" BacklogActivityId="0" QualityScore="-1">
+      <ModelChildren>
+        <ModelRelationshipContainer Id="example-associations" Name="Association" UserIDLastNumericValue="0" BacklogActivityId="0" QualityScore="-1">
+          <ModelChildren>
+            <Association Id="association-1" Direction="From To" EndRelationshipFromMetaModelElement="model-Sensor" EndRelationshipToMetaModelElement="model-Controller" UserIDLastNumericValue="0" BacklogActivityId="0" QualityScore="-1" OrderingInProfile="-1">
+              <FromEnd>
+                <AssociationEnd Id="association-1-From" EndModelElement="model-Sensor" AggregationKind="None" Multiplicity="Unspecified" Navigable="Unspecified" UserIDLastNumericValue="0" BacklogActivityId="0" QualityScore="-1" ConnectToCodeModel="1">
+                  <Type>
+                    <SysMLBlock Idref="model-Sensor" Name="Sensor" />
+                  </Type>
+                </AssociationEnd>
+              </FromEnd>
+              <ToEnd>
+                <AssociationEnd Id="association-1-To" EndModelElement="model-Controller" AggregationKind="None" Multiplicity="Unspecified" Navigable="Unspecified" UserIDLastNumericValue="0" BacklogActivityId="0" QualityScore="-1" ConnectToCodeModel="1">
+                  <Type>
+                    <SysMLBlock Idref="model-Controller" Name="Controller" />
+                  </Type>
+                </AssociationEnd>
+              </ToEnd>
+              <MasterView>
+                <Association Idref="connector-1" />
+              </MasterView>
+            </Association>
+            <Association Id="association-2" Direction="From To" EndRelationshipFromMetaModelElement="model-Controller" EndRelationshipToMetaModelElement="model-Alarm" UserIDLastNumericValue="0" BacklogActivityId="0" QualityScore="-1" OrderingInProfile="-1">
+              <FromEnd>
+                <AssociationEnd Id="association-2-From" EndModelElement="model-Controller" AggregationKind="None" Multiplicity="Unspecified" Navigable="Unspecified" UserIDLastNumericValue="0" BacklogActivityId="0" QualityScore="-1" ConnectToCodeModel="1">
+                  <Type>
+                    <SysMLBlock Idref="model-Controller" Name="Controller" />
+                  </Type>
+                </AssociationEnd>
+              </FromEnd>
+              <ToEnd>
+                <AssociationEnd Id="association-2-To" EndModelElement="model-Alarm" AggregationKind="None" Multiplicity="Unspecified" Navigable="Unspecified" UserIDLastNumericValue="0" BacklogActivityId="0" QualityScore="-1" ConnectToCodeModel="1">
+                  <Type>
+                    <SysMLBlock Idref="model-Alarm" Name="Alarm" />
+                  </Type>
+                </AssociationEnd>
+              </ToEnd>
+              <MasterView>
+                <Association Idref="connector-2" />
+              </MasterView>
+            </Association>
+            <Association Id="association-3" Direction="From To" EndRelationshipFromMetaModelElement="model-Controller" EndRelationshipToMetaModelElement="model-Display" UserIDLastNumericValue="0" BacklogActivityId="0" QualityScore="-1" OrderingInProfile="-1">
+              <FromEnd>
+                <AssociationEnd Id="association-3-From" EndModelElement="model-Controller" AggregationKind="None" Multiplicity="Unspecified" Navigable="Unspecified" UserIDLastNumericValue="0" BacklogActivityId="0" QualityScore="-1" ConnectToCodeModel="1">
+                  <Type>
+                    <SysMLBlock Idref="model-Controller" Name="Controller" />
+                  </Type>
+                </AssociationEnd>
+              </FromEnd>
+              <ToEnd>
+                <AssociationEnd Id="association-3-To" EndModelElement="model-Display" AggregationKind="None" Multiplicity="Unspecified" Navigable="Unspecified" UserIDLastNumericValue="0" BacklogActivityId="0" QualityScore="-1" ConnectToCodeModel="1">
+                  <Type>
+                    <SysMLBlock Idref="model-Display" Name="Display" />
+                  </Type>
+                </AssociationEnd>
+              </ToEnd>
+              <MasterView>
+                <Association Idref="connector-3" />
+              </MasterView>
+            </Association>
+          </ModelChildren>
+        </ModelRelationshipContainer>
+      </ModelChildren>
+    </ModelRelationshipContainer>
+  </Models>
+  <Diagrams>
+    <BlockDefinitionDiagram Id="example-bdd" Name="Example BDD" DiagramBackground="rgb(255, 255, 255)" ShowDiagramFrame="false" ShowStereotypes="true" ZoomRatio="1.0">
+      <Shapes>
+        <SysMLBlock Id="shape-Sensor" Model="model-Sensor" MetaModelElement="model-Sensor" Name="Sensor" X="40" Y="160" Width="130" Height="60" ZOrder="0" PresentationOption="4" ShowReferences="2">
+          <Caption Side="InsideNorth" Visible="true" X="0" Y="0" Width="130" Height="29" />
+        </SysMLBlock>
+        <SysMLBlock Id="shape-Controller" Model="model-Controller" MetaModelElement="model-Controller" Name="Controller" X="290" Y="160" Width="130" Height="60" ZOrder="1" PresentationOption="4" ShowReferences="2">
+          <Caption Side="InsideNorth" Visible="true" X="0" Y="0" Width="130" Height="29" />
+        </SysMLBlock>
+        <SysMLBlock Id="shape-Alarm" Model="model-Alarm" MetaModelElement="model-Alarm" Name="Alarm" X="540" Y="50" Width="130" Height="60" ZOrder="2" PresentationOption="4" ShowReferences="2">
+          <Caption Side="InsideNorth" Visible="true" X="0" Y="0" Width="130" Height="29" />
+        </SysMLBlock>
+        <SysMLBlock Id="shape-Display" Model="model-Display" MetaModelElement="model-Display" Name="Display" X="290" Y="270" Width="130" Height="60" ZOrder="3" PresentationOption="4" ShowReferences="2">
+          <Caption Side="InsideNorth" Visible="true" X="0" Y="0" Width="130" Height="29" />
+        </SysMLBlock>
+      </Shapes>
+      <Connectors>
+        <Association Id="connector-1" Model="association-1" MetaModelElement="association-1" From="shape-Sensor" To="shape-Controller" X="165" Y="185" Width="130" Height="10" ZOrder="4" ConnectorStyle="Follow Diagram" FromPinType="1" ToPinType="1" ShowNavigationArrows="0">
+          <Line Cap="0" Color="rgb(0, 0, 0)" Transparency="0" Weight="1.0">
+            <Stroke />
+          </Line>
+          <Points>
+            <Point X="170.0" Y="190.0" />
+            <Point X="290.0" Y="190.0" />
+          </Points>
+        </Association>
+        <Association Id="connector-2" Model="association-2" MetaModelElement="association-2" From="shape-Controller" To="shape-Alarm" X="415" Y="75" Width="130" Height="110" ZOrder="5" ConnectorStyle="Follow Diagram" FromPinType="1" ToPinType="1" ShowNavigationArrows="0">
+          <Line Cap="0" Color="rgb(0, 0, 0)" Transparency="0" Weight="1.0">
+            <Stroke />
+          </Line>
+          <Points>
+            <Point X="420.0" Y="180.0" />
+            <Point X="480.0" Y="180.0" />
+            <Point X="480.0" Y="80.0" />
+            <Point X="540.0" Y="80.0" />
+          </Points>
+        </Association>
+        <Association Id="connector-3" Model="association-3" MetaModelElement="association-3" From="shape-Controller" To="shape-Display" X="350" Y="215" Width="10" Height="60" ZOrder="6" ConnectorStyle="Follow Diagram" FromPinType="1" ToPinType="1" ShowNavigationArrows="0">
+          <Line Cap="0" Color="rgb(0, 0, 0)" Transparency="0" Weight="1.0">
+            <Stroke />
+          </Line>
+          <Points>
+            <Point X="355.0" Y="220.0" />
+            <Point X="355.0" Y="270.0" />
+          </Points>
+        </Association>
+      </Connectors>
+    </BlockDefinitionDiagram>
+  </Diagrams>
+</Project>
