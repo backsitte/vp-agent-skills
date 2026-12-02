@@ -23,6 +23,8 @@ Install **both skills together**. They link to each other. Pick your agent:
 /plugin install visual-paradigm@vp-agent-skills
 ```
 
+To get new versions automatically: run `/plugin`, open **Marketplaces**, select `vp-agent-skills` and turn on auto-update. Claude Code leaves it off by default for marketplaces that are not Anthropic's own.
+
 **Codex:**
 
 ```bash
