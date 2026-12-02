@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "vp-agent-skills",
+  "description": "Edit Visual Paradigm diagrams without touching the mouse. Keep the .vpp editable.",
+  "owner": {
+    "name": "backsitte",
+    "url": "https://github.com/backsitte"
+  },
+  "plugins": [
+    {
+      "name": "visual-paradigm",
+      "description": "Edit Visual Paradigm diagrams without touching the mouse. Keep the .vpp editable.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}
