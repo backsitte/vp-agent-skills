@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 [![Works with: Codex · Claude Code · Gemini](https://img.shields.io/badge/works%20with-Codex%20%C2%B7%20Claude%20Code%20%C2%B7%20Gemini-222222?style=flat-square)](#install)
 
-Two skills that teach an AI coding agent to edit **Visual Paradigm** UML and SysML diagrams on Windows — use case diagrams, SysML Block Definition Diagrams, and UML sequence diagrams.
+Two skills that teach an AI coding agent to edit **Visual Paradigm** UML and SysML diagrams on Windows (tested) and macOS (untested) — use case diagrams, SysML Block Definition Diagrams, and UML sequence diagrams.
 
 Instead of drawing a dead picture from scratch or playing whack-a-mole in a Java GUI, the agent drives Visual Paradigm's own headless command-line tools (`ExportXML`, `ImportXML`, `ExportDiagramImage`) through its bundled Java runtime. Your `.vpp` stays a real, editable Visual Paradigm project. And when the XML importer hits a wall (deletions, type changes, confirmation dialogs), the second skill falls back to the exact UI menu paths.
 
@@ -18,15 +18,14 @@ Instead of drawing a dead picture from scratch or playing whack-a-mole in a Java
 
 **Before:** open Visual Paradigm, hunt through context menus and specification dialogs, fight inline rename, resize a box, nudge a connector, export PNG, spot a clipped row, repeat. Hundreds of clicks, one misdrag away from wrecking half the canvas.
 
-**After:** run 4 headless commands on a working copy with [`Invoke-Vp.ps1`](skills/visual-paradigm-xml/scripts/Invoke-Vp.ps1). The `.vpp` stays editable, and the last step hands you a real Visual Paradigm PNG to inspect.
+**After:** run 4 headless commands on a working copy with [`vp.py`](skills/visual-paradigm-xml/scripts/vp.py). The `.vpp` stays editable, and the last step hands you a real Visual Paradigm PNG to inspect.
 
-```powershell
-$vp = '.\skills\visual-paradigm-xml\scripts\Invoke-Vp.ps1'
-& $vp -Action ExportXml -Project .\work\Shop.vpp -Path .\work\before
-# edit a pruned copy of .\work\before\project.xml -> .\work\edit.xml
-& $vp -Action ImportXml -Project .\work\Shop.vpp -Path .\work\edit.xml
-& $vp -Action ExportXml -Project .\work\Shop.vpp -Path .\work\after
-& $vp -Action ExportPng -Project .\work\Shop.vpp -Path .\work\order.png -Diagram 'Place Order'
+```bash
+python skills/visual-paradigm-xml/scripts/vp.py export-xml --project work/Shop.vpp --path work/before
+# edit a pruned copy of work/before/project.xml -> work/edit.xml
+python skills/visual-paradigm-xml/scripts/vp.py import-xml --project work/Shop.vpp --path work/edit.xml
+python skills/visual-paradigm-xml/scripts/vp.py export-xml --project work/Shop.vpp --path work/after
+python skills/visual-paradigm-xml/scripts/vp.py export-png --project work/Shop.vpp --path work/order.png --diagram "Place Order"
 ```
 
 A minimal `edit.xml` copies the `<Project>` root attributes from the baseline `project.xml`, drops `<ProjectInfo>` (imported with `-skipProjectProperties`), keeps the original `Id`, and includes only the changed branch (saved as UTF-8 without BOM):
@@ -61,79 +60,50 @@ For multi-diagram runs, see [`docs/WORKFLOW.md`](docs/WORKFLOW.md) (plan → pre
 
 ## Install
 
-Install **both skills together** — they link to each other. The PowerShell blocks below run as is in Windows PowerShell 5.1 or PowerShell 7.
+Install **both skills together** — they link to each other.
 
-### Claude Code
-
-```powershell
-$tmp = Join-Path $env:TEMP 'vp-agent-skills'
-$dst = Join-Path $env:USERPROFILE '.claude\skills'
-Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
-git clone --depth 1 https://github.com/backsitte/vp-agent-skills.git $tmp
-New-Item -ItemType Directory -Force -Path $dst | Out-Null
-Copy-Item -Recurse -Force "$tmp\skills\*" $dst
-Remove-Item -Recurse -Force $tmp
-```
-
-### Codex
-
-```powershell
-$tmp = Join-Path $env:TEMP 'vp-agent-skills'
-$dst = Join-Path $env:USERPROFILE '.codex\skills'
-Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
-git clone --depth 1 https://github.com/backsitte/vp-agent-skills.git $tmp
-New-Item -ItemType Directory -Force -Path $dst | Out-Null
-Copy-Item -Recurse -Force "$tmp\skills\*" $dst
-Remove-Item -Recurse -Force $tmp
-```
-
-### Any other agent
-
-Gemini, Antigravity, Cursor, or anything else that reads Markdown skills: copy both folders from `skills/` into your agent's skills directory, or paste this into your agent:
+1. **Claude Code** (run as two separate prompts):
 
 ```text
-Install both skills from https://github.com/backsitte/vp-agent-skills — start at skills/visual-paradigm-xml/SKILL.md and include its sibling skills/visual-paradigm-diagrams/SKILL.md.
+/plugin marketplace add backsitte/vp-agent-skills
+/plugin install visual-paradigm@vp-agent-skills
 ```
+
+2. **Codex:**
+
+```bash
+codex plugin marketplace add backsitte/vp-agent-skills
+codex plugin add visual-paradigm@vp-agent-skills
+```
+
+3. **Any other agent:**
+
+```bash
+npx skills add backsitte/vp-agent-skills
+```
+
+4. **Manual:** copy both folders under `skills/` (`visual-paradigm-xml` and `visual-paradigm-diagrams`) into your agent's skills folder (for example `~/.claude/skills/` or `~/.agents/skills/`).
 
 That was it. Save your work in Visual Paradigm (it can stay open, but **do not save that project again until you have reopened it** after the agent finishes), then try a first prompt:
 
 > Use the `visual-paradigm-xml` skill: in `Shop.vpp`, diagram `Place Order`, rename the block `Client` to `Customer`, then export the diagram as PNG.
 
-*(On a locked-down machine, run `Invoke-Vp.ps1` with `powershell -ExecutionPolicy Bypass -File ...`.)*
-
 ## Update / uninstall
 
-Update installed copies (Claude Code and/or Codex):
-
-```powershell
-$tmp = Join-Path $env:TEMP 'vp-agent-skills'
-Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
-git clone --depth 1 https://github.com/backsitte/vp-agent-skills.git $tmp
-foreach ($d in "$env:USERPROFILE\.claude\skills", "$env:USERPROFILE\.codex\skills") {
-    if (Test-Path $d) { Copy-Item -Recurse -Force "$tmp\skills\*" $d }
-}
-Remove-Item -Recurse -Force $tmp
-```
-
-Uninstall:
-
-```powershell
-foreach ($d in "$env:USERPROFILE\.claude\skills", "$env:USERPROFILE\.codex\skills") {
-    Remove-Item -Recurse -Force "$d\visual-paradigm-xml", "$d\visual-paradigm-diagrams" -ErrorAction SilentlyContinue
-}
-```
+- **Update:** re-run `npx skills add backsitte/vp-agent-skills` or replace both folders in your agent's skills directory.
+- **Uninstall:** remove `visual-paradigm-xml` and `visual-paradigm-diagrams` from your agent's skills directory.
 
 ## Skills
 
 | Skill | When to use | What it does |
 |---|---|---|
-| [`visual-paradigm-xml`](skills/visual-paradigm-xml/SKILL.md) | **First choice.** Batch or scripted changes; Visual Paradigm can stay open. | Headless round trip (`ExportXML` → edit → `ImportXML` → `ExportDiagramImage`) via [`Invoke-Vp.ps1`](skills/visual-paradigm-xml/scripts/Invoke-Vp.ps1), plus XML structure and verification guides. |
+| [`visual-paradigm-xml`](skills/visual-paradigm-xml/SKILL.md) | **First choice.** Batch or scripted changes; Visual Paradigm can stay open. | Headless round trip (`ExportXML` → edit → `ImportXML` → `ExportDiagramImage`) via [`vp.py`](skills/visual-paradigm-xml/scripts/vp.py), plus XML structure and verification guides. |
 | [`visual-paradigm-diagrams`](skills/visual-paradigm-diagrams/SKILL.md) | The project must stay open, or the change needs the editor (deletions, type changes, dialogs). | Exact Windows UI menu paths for SysML Block Definition Diagrams and UML sequence diagrams, for a person or an agent with computer use. |
 
 ## Tested on
 
-- **Environment:** Windows, Visual Paradigm **Community Edition 17.3**, bundled 64-bit Temurin Java 11 (`11.0.16.1`), Windows PowerShell 5.1 and PowerShell 7.
-- **Agents:** **Codex** (full multi-diagram runs across use case, BDD, and sequence diagrams), **Claude Code** (a cold test on Sonnet: built a new block definition diagram from scratch, verified it, 3 attempts; its findings are now in the skill) and **Gemini** (a cold test: applied one change on a sample project and verified it). `Invoke-Vp.ps1` was also re-run by hand for export, import, and PNG render.
+- **Environment:** Windows, Visual Paradigm **Community Edition 17.3**, bundled 64-bit Temurin Java 11 (`11.0.16.1`), Python 3.9+ (standard library only).
+- **Agents:** **Codex** (full multi-diagram runs across use case, BDD, and sequence diagrams), **Claude Code** (a cold test on Sonnet: built a new block definition diagram from scratch, verified it, 3 attempts; its findings are now in the skill) and **Gemini** (a cold test: applied one change on a sample project and verified it). Export, import, and PNG render were also verified by hand on Windows.
 - **Not yet tested:** other Visual Paradigm editions and versions, macOS, and Linux. Feedback and pull requests are welcome.
 
 ## Limits
@@ -154,13 +124,13 @@ No, but it can stay open — every real run was done with Visual Paradigm open, 
 Yes. Everything here was built and tested on Visual Paradigm Community Edition 17.3. Exported PNGs carry the Community Edition watermark in the bottom-right corner, so keep artwork clear of it.
 
 **Does it work on macOS or Linux?**
-Untested. `Invoke-Vp.ps1`, the `%ProgramFiles%` install lookup, and the UI runbook are all written for Windows. Feedback and pull requests are welcome.
+Untested. `vp.py` is cross-platform (Python 3.9+, standard library only) and includes a macOS `/Applications/Visual Paradigm*.app` lookup, but it has not been tested on macOS or Linux yet. The UI runbook (`visual-paradigm-diagrams`) is Windows-only. Feedback and pull requests are welcome.
 
 **Does it delete elements?**
 Not via XML. `ImportXML` merges by ID, so omitting a node leaves it right where it is. Delete elements or convert types in the Visual Paradigm UI on a staged copy, then re-export and continue the XML loop.
 
 **Is my project safe?**
-Follow the ladder and yes. `Invoke-Vp.ps1` refuses to run on a file that has a `.lck` lock (a file open in the editor), and it only touches the file you pass to it — so pass a working copy, never the original. You keep an independent backup, hash the original with SHA-256, edit a working copy, check both the re-exported XML and rendered PNG, and copy back only when the original hash still matches.
+Follow the ladder and yes. `vp.py` refuses to run on a file that has a `.lck` lock (a file open in the editor), and it only touches the file you pass to it — so pass a working copy, never the original. You keep an independent backup, hash the original with SHA-256, edit a working copy, check both the re-exported XML and rendered PNG, and copy back only when the original hash still matches.
 
 ## License
 

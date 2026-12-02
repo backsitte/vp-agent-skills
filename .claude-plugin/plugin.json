@@ -1,0 +1,19 @@
+{
+  "name": "visual-paradigm",
+  "version": "1.0.0",
+  "description": "Edit Visual Paradigm diagrams without touching the mouse. Keep the .vpp editable.",
+  "author": {
+    "name": "backsitte",
+    "url": "https://github.com/backsitte"
+  },
+  "homepage": "https://github.com/backsitte/vp-agent-skills",
+  "repository": "https://github.com/backsitte/vp-agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "visual-paradigm",
+    "uml",
+    "sysml",
+    "diagrams",
+    "vpp"
+  ]
+}
